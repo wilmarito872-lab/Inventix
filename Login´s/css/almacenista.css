@@ -1,0 +1,85 @@
+body {
+    margin: 0;
+    font-family: Arial;
+    height: auto;
+}
+
+.container {
+    display: flex;
+    align-items: stretch;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 240px;
+    background: #1e272e;
+    color: white;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+
+    height: auto;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar li {
+    padding: 10px;
+    cursor: pointer;
+}
+
+.sidebar li:hover {
+    background: #34495e;
+}
+
+.sidebar button {
+    margin-top: 20px;
+    padding: 10px;
+    width: 100%;
+}
+
+/* Contenido */
+.contenido {
+    flex: 1;
+    padding: 30px;
+    overflow-x: auto;
+}
+
+.seccion {
+    display: block;
+}
+
+.oculto {
+    display: none;
+}
+
+/* Formulario */
+.formulario input {
+    margin: 5px;
+    padding: 8px;
+}
+
+.formulario button {
+    padding: 8px 15px;
+}
+
+/* Tabla */
+table {
+    width: 100%;
+    min-width: 600px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}
+
+.tabla-container {
+    width: 100%;
+    overflow-x: auto;
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Almacenista</title>
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+
+<body>
+
+    <script>
+        // 🔒 Protección
+        let usuario = JSON.parse(localStorage.getItem("usuario"));
+        if (!usuario || usuario.rol !== "Almacenista") {
+            window.location.href = "login.html";
+        }
+    </script>
+
+    <div class="container">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>Almacenista</h2>
+            <ul>
+                <li onclick="mostrarSeccion('compras')">Compras</li>
+                <li onclick="mostrarSeccion('inventario')">Inventario</li>
+            </ul>
+
+            <button onclick="logout()">Cerrar sesión</button>
+        </div>
+
+        <!-- Contenido -->
+        <div class="contenido">
+
+            <!-- Compras -->
+            <div id="compras" class="seccion">
+                <h1>Registrar Compra</h1>
+
+                <div class="formulario">
+                    <select id="productoSelect"></select>
+                    <input type="number" id="cantidad" placeholder="Cantidad a ingresar">
+                    <button onclick="agregarCompra()">Registrar</button>
+                </div>
+
+                <h2>Compras realizadas</h2>
+
+                <div class="tabla-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaCompras"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Inventario -->
+            <div id="inventario" class="seccion oculto">
+                <h1>Inventario</h1>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaInventario"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="../js/almacenista.js"></script>
+</body>
+
+</html>

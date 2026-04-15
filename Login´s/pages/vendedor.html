@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Vendedor</title>
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+
+<body>
+
+    <script>
+        // 🔒 Protección
+        let usuario = JSON.parse(localStorage.getItem("usuario"));
+        if (!usuario || usuario.rol !== "Vendedor") {
+            window.location.href = "login.html";
+        }
+    </script>
+
+    <div class="container">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>Vendedor</h2>
+            <ul>
+                <li onclick="mostrarSeccion('ventas')">Ventas</li>
+                <li onclick="mostrarSeccion('productos')">Productos</li>
+            </ul>
+
+            <button onclick="logout()">Cerrar sesión</button>
+        </div>
+
+        <!-- Contenido -->
+        <div class="contenido">
+
+            <!-- Ventas -->
+
+            <div id="ventas" class="seccion">
+                <h1>Registrar Venta</h1>
+
+                <div class="formulario">
+                    <select id="productoSelect"></select>
+                    <input type="number" id="cantidad" placeholder="Cantidad">
+
+                    <button onclick="agregarVenta()">Vender</button>
+                </div>
+
+                <h2>Ventas realizadas</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaVentas"></tbody>
+                </table>
+            </div>
+
+            <!-- Productos -->
+            <div id="productos" class="seccion oculto">
+                <h1>Productos disponibles</h1>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaProductos"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    
+
+    <div id="facturaModal" class="modal oculto">
+        <div class="modal-content">
+            <h2>Factura</h2>
+            <p><strong>Producto:</strong> <span id="fProducto"></span></p>
+            <p><strong>Cantidad:</strong> <span id="fCantidad"></span></p>
+            <p><strong>Total:</strong> $<span id="fTotal"></span></p>
+            <p><strong>Fecha:</strong> <span id="fFecha"></span></p>
+
+            <button onclick="cerrarFactura()">Cerrar</button>
+        </div>
+    </div>
+    <script src="../js/vendedor.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Administrador</title>
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+
+<body>
+
+    <script>
+        // 🔒 Protección de sesión
+        let usuario = JSON.parse(localStorage.getItem("usuario"));
+        if (!usuario || usuario.rol !== "Admin") {
+            window.location.href = "login.html";
+        }
+    </script>
+
+    <div class="header">
+        <div class="titulo">Sistema web de inventarios</div>
+
+        <div class="user-menu">
+            <div class="user-info" onclick="toggleMenu()">
+                <img src="../assets/LogoSaaS.png" class="avatar">
+                <span id="nombreUsuario">Admin ▾</span>
+            </div>
+
+            <div id="dropdown" class="dropdown">
+                <div class="item" onclick="mostrarSeccion('perfil')">Perfil</div>
+                <div class="item" onclick="logout()">Cerrar sesión</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>Admin</h2>
+            <ul>
+                <li onclick="mostrarSeccion('dashboard')">Dashboard</li>
+
+                <li onclick="mostrarSeccion('compras')">Compras</li>
+                <li onclick="mostrarSeccion('recibidos')">Recibidos</li>
+                <li onclick="mostrarSeccion('devoluciones')">Devoluciones</li>
+                <li onclick="mostrarSeccion('stocks')">Stocks</li>
+                <li onclick="mostrarSeccion('ventas')">Ventas</li>
+
+                <hr>
+
+                <li onclick="mostrarSeccion('proveedores')">Proveedores</li>
+                <li onclick="mostrarSeccion('productos')">Productos</li>
+                <li onclick="mostrarSeccion('usuarios')">Usuarios</li>
+                <li onclick="mostrarSeccion('configuracion')">Configuración</li>
+
+            </ul>
+
+
+        </div>
+
+        <!-- Contenido -->
+        <div class="contenido">
+
+            <div id="perfil" class="seccion oculto">
+                <h1>Mi Perfil</h1>
+
+                <div class="perfil-form">
+
+                    <div class="campo">
+                        <label>Nombre</label>
+                        <input type="text" id="perfilNombre">
+                    </div>
+
+                    <div class="campo">
+                        <label>Apellido</label>
+                        <input type="text" id="perfilApellido">
+                    </div>
+
+                    <div class="campo">
+                        <label>Usuario</label>
+                        <input type="text" id="perfilUsername">
+                    </div>
+
+                    <div class="campo">
+                        <label>Contraseña</label>
+                        <input type="password" id="perfilPassword">
+                        <small>Deje esto en blanco si no desea cambiar la contraseña</small>
+                    </div>
+
+                    <div class="campo">
+                        <label>Avatar</label>
+                        <input type="text" id="perfilAvatar">
+                    </div>
+
+                    <div class="avatar-preview">
+                        <img id="previewAvatar" src="">
+                    </div>
+
+                    <button class="btn-actualizar" onclick="guardarPerfil()">Actualizar</button>
+
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboard" class="seccion">
+                <h1>Dashboard</h1>
+
+                <div class="cards">
+                    <div class="card">
+                        <h3>Total Ventas</h3>
+                        <p id="totalVentas">$0</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Productos</h3>
+                        <p id="totalProductos">0</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Compras</h3>
+                        <p id="totalCompras">0</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Órdenes de Compra</h3>
+                        <p>3</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Compras Recibidas</h3>
+                        <p>2</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Devoluciones</h3>
+                        <p>1</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Ventas</h3>
+                        <p>1</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Proveedores</h3>
+                        <p>1</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Productos</h3>
+                        <p>2</p>
+                    </div>
+
+                    <div class="card">
+                        <h3>Usuarios</h3>
+                        <p>1</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div id="compras" class="seccion oculto">
+                <h1>Órdenes de Compra</h1>
+
+                <button onclick="mostrarSeccion('nuevaCompra')">+ Nueva orden</button>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha</th>
+                            <th>Código</th>
+                            <th>Proveedor</th>
+                            <th>Producto</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaCompras"></tbody>
+                </table>
+
+            </div>
+
+            <div id="nuevaCompra" class="seccion oculto">
+
+                <h1>Crear Nueva Orden de Compra</h1>
+
+                <div class="form-compra">
+
+                    <div>
+                        <label>Código de Compra</label>
+                        <input type="text" id="codigoCompra" disabled>
+                    </div>
+
+                    <div>
+                        <label>Proveedor</label>
+                        <select id="selectProveedorCompra" onchange="cargarProductosPorProveedor()">
+                            <option value="">Selecciona aquí</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <h3>Producto</h3>
+
+                <div class="form-producto">
+
+                    <select id="selectProductoCompra">
+                        <option value="">Selecciona el proveedor primero</option>
+                    </select>
+
+                    <input type="text" id="unidadProducto" placeholder="Unidad">
+
+                    <input type="number" id="cantidadProducto" placeholder="Cantidad">
+
+                    <button onclick="agregarProductoCompra()">Agregar</button>
+
+                </div>
+
+                <table class="tabla-compra">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Cant</th>
+                            <th>Unidad</th>
+                            <th class="col-producto">Producto</th>
+                            <th>Precio</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="tablaDetalleCompra"></tbody>
+
+                    <tfoot>
+                        <tr>
+                            <td colspan="4"></td>
+                            <td>Sub Total</td>
+                            <td><span id="subTotal">0</span></td>
+                        </tr>
+
+                        <tr>
+                            <td colspan="4"></td>
+                            <td>
+                                Descuento (%)
+                            </td>
+                            <td>
+                                <input type="number" id="descuento" value="0" oninput="calcularTotal()">
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td colspan="4"></td>
+                            <td>
+                                Impuesto (%)
+                            </td>
+                            <td>
+                                <input type="number" id="impuesto" value="0" oninput="calcularTotal()">
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td colspan="4"></td>
+                            <td><strong>Total</strong></td>
+                            <td><strong id="totalFinal">0</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <textarea id="observaciones" placeholder="Observaciones"></textarea>
+
+                <div style="margin-top:20px;">
+                    <button onclick="guardarOrden()">Guardar</button>
+                    <button onclick="mostrarSeccion('compras')" style="background:red;">Cancelar</button>
+                </div>
+
+            </div>
+
+            <div id="recibidos" class="seccion oculto">
+                <h1>Recibidos</h1>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha Creación</th>
+                            <th>Código</th>
+                            <th>Producto</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaRecibidos"></tbody>
+                </table>
+
+            </div>
+
+            <div id="devoluciones" class="seccion oculto">
+                <h1>Devoluciones</h1>
+
+                <button onclick="mostrarSeccion('nuevaDevolucion')">+ Nueva Devolución</button>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha de Creación</th>
+                            <th>Código Devolución</th>
+                            <th>Proveedor</th>
+                            <th>Productos</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaDevoluciones"></tbody>
+                </table>
+
+            </div>
+
+            <div id="nuevaDevolucion" class="seccion oculto">
+
+                <h1>Nueva Devolución</h1>
+
+                <div class="contenedor-devolucion">
+
+                    <!-- Encabezado -->
+                    <div class="fila">
+                        <div class="campo">
+                            <label>Código Devolución</label>
+                            <input type="text" id="codigoDevolucion" disabled>
+                        </div>
+
+                        <div class="campo">
+                            <label>Proveedor</label>
+                            <select id="proveedorDevolucion"></select>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h3>Información de Producto</h3>
+
+                    <div class="fila-producto">
+                        <div>
+                            <label>Producto</label>
+                            <select id="productoDev"></select>
+                        </div>
+
+                        <div>
+                            <label>Unidad</label>
+                            <input type="text" id="unidadDev">
+                        </div>
+
+                        <div>
+                            <label>Cant</label>
+                            <input type="number" id="cantidadDev">
+                        </div>
+
+                        <button onclick="agregarProductoDevolucion()">Agregar Producto</button>
+                    </div>
+
+                    <table class="tabla-dev">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Cant</th>
+                                <th>Unidad</th>
+                                <th>Producto</th>
+                                <th>Precio</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaDevolucion"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5" class="right">Total</td>
+                                <td id="totalDev">0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <textarea placeholder="Observaciones"></textarea>
+
+                    <div style="margin-top:20px;">
+                        <button onclick="guardarDevolucion()">Guardar</button>
+                        <button onclick="mostrarSeccion('devoluciones')" style="background:red;">
+                            Cancelar
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div id="stocks" class="seccion oculto">
+                <h1>Stocks</h1>
+
+                <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 10px;">
+
+                    <div>
+                        Buscar:
+                        <input type="text" id="buscarStock" onkeyup="filtrarStock()">
+                    </div>
+
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Producto</th>
+                            <th>Proveedor</th>
+                            <th>Descripción</th>
+                            <th>Stock Disponibles</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaStock"></tbody>
+                </table>
+
+            </div>
+
+            <div id="ventas" class="seccion oculto">
+                <h1>Ventas</h1>
+            </div>
+
+            <div id="proveedores" class="seccion oculto">
+                <h1>Lista de Proveedores</h1>
+
+                <!-- Barra superior -->
+                <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 15px;">
+
+
+                    <div>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <input type="text" id="buscarProveedor" placeholder="Buscar proveedor...">
+                            <button onclick="filtrarProveedores()">Buscar</button>
+                        </div>
+                    </div>
+
+                    <!-- ➕ Botón -->
+                    <button onclick="nuevoProveedor()">+ Nuevo</button>
+
+                </div>
+
+                <!-- Tabla -->
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha Creación</th>
+                            <th>Nombre</th>
+                            <th>Persona de Contacto</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaProveedores"></tbody>
+                </table>
+            </div>
+
+            <div id="usuarios" class="seccion oculto">
+                <h1>Lista de usuarios</h1>
+
+                <div style="display:flex; justify-content: space-between; margin-bottom: 15px;">
+
+                    <div></div>
+
+                    <div>
+                        Buscar:
+                        <input type="text" id="buscarUsuario" onkeyup="filtrarUsuarios()">
+                    </div>
+
+                    <button onclick="abrirModalNuevoUsuario()">+ Nuevo Usuario</button>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Avatar</th>
+                            <th>Nombre</th>
+                            <th>Usuario</th>
+                            <th>Tipo Usuario</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaUsuarios"></tbody>
+                </table>
+            </div>
+
+
+            <div id="productos" class="seccion oculto">
+                <h1 style="margin-bottom: 10px;">Productos</h1>
+
+                <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 10px;">
+
+                    <div>
+                        <input type="text" id="buscarProducto" placeholder="Buscar producto..."
+                            onkeyup="filtrarProductos()">
+                    </div>
+
+                    <button onclick="abrirModalNuevoProducto()">+ Nuevo Producto</button>
+
+                </div>
+
+                <!-- TABLA -->
+                <div class="tabla-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Fecha de Creación</th>
+                                <th>Nombre</th>
+                                <th>Precio</th>
+                                <th>Proveedor</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaProductos"></tbody>
+                    </table>
+                </div>
+            </div>
+
+
+        </div>
+
+
+
+    </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/admin.js"></script>
+
+    <!-- MODAL PROVEEDOR -->
+    <div id="modalProveedor" class="modal oculto">
+        <div class="modal-content">
+            <h2>+ Agregar Proveedor</h2>
+
+            <label>Nombre</label>
+            <input type="text" id="provNombre">
+
+            <label>Dirección</label>
+            <textarea id="provDireccion"></textarea>
+
+            <label>Persona de contacto</label>
+            <input type="text" id="provContacto">
+
+            <label># de contacto</label>
+            <input type="text" id="provTelefono">
+
+            <label>Estado</label>
+            <select id="provEstado">
+                <option value="Activo">Activo</option>
+                <option value="Inactivo">Inactivo</option>
+            </select>
+
+            <div style="margin-top:15px;">
+                <button onclick="guardarProveedor()">Guardar</button>
+                <button onclick="cerrarModalProveedor()" style="background:gray;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VER / EDITAR PROVEEDOR -->
+    <div id="modalVerProveedor" class="modal oculto">
+        <div class="modal-content">
+            <h2 id="tituloModalProveedor">Proveedor</h2>
+
+            <label>Nombre</label>
+            <input type="text" id="verNombre">
+
+            <label>Dirección</label>
+            <textarea id="verDireccion"></textarea>
+
+            <label>Persona de contacto</label>
+            <input type="text" id="verContacto">
+
+            <label># de contacto</label>
+            <input type="text" id="verTelefono">
+
+            <label>Estado</label>
+            <select id="verEstado">
+                <option value="Activo">Activo</option>
+                <option value="Inactivo">Inactivo</option>
+            </select>
+
+            <div style="margin-top:15px;">
+                <button id="btnGuardarProveedor" onclick="guardarEdicionProveedor()">Guardar</button>
+                <button onclick="cerrarModalVerProveedor()" style="background:gray;">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL USUARIO -->
+    <div id="modalUsuario" class="modal oculto">
+        <div class="modal-content">
+            <h2 id="tituloModalUsuario">Editar Usuario</h2>
+
+            <label>Nombre</label>
+            <input type="text" id="userNombre">
+
+            <label>Apellido</label>
+            <input type="text" id="userApellido">
+
+            <label>Usuario</label>
+            <input type="text" id="userUsername">
+
+            <label>Contraseña</label>
+            <input type="password" id="userPassword">
+
+            <label>Tipo de usuario</label>
+            <select id="userRol">
+                <option value="Admin">Admin</option>
+                <option value="Vendedor">Vendedor</option>
+                <option value="Almacenista">Almacenista</option>
+            </select>
+
+            <label>Avatar (URL)</label>
+            <input type="text" id="userAvatar">
+
+            <div style="margin-top:15px;">
+                <button onclick="guardarEdicionUsuario()">Guardar</button>
+                <button onclick="cerrarModalUsuario()" style="background:gray;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL NUEVO USUARIO -->
+    <div id="modalNuevoUsuario" class="modal oculto">
+        <div class="modal-content">
+            <h2>+ Nuevo Usuario</h2>
+
+            <label>Nombre</label>
+            <input type="text" id="nuevoNombre">
+
+            <label>Apellido</label>
+            <input type="text" id="nuevoApellido">
+
+            <label>Usuario</label>
+            <input type="text" id="nuevoUsername">
+
+            <label>Contraseña</label>
+            <input type="password" id="nuevoPassword">
+
+            <label>Tipo de usuario</label>
+            <select id="nuevoRol">
+                <option value="Admin">Admin</option>
+                <option value="Vendedor">Vendedor</option>
+                <option value="Almacenista">Almacenista</option>
+            </select>
+
+            <label>Avatar (URL)</label>
+            <input type="text" id="nuevoAvatar">
+
+            <div style="margin-top:15px;">
+                <button onclick="guardarNuevoUsuario()">Guardar</button>
+                <button onclick="cerrarModalNuevoUsuario()" style="background:gray;">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL NUEVO PRODUCTO -->
+    <div id="modalNuevoProducto" class="modal oculto">
+        <div class="modal-content">
+            <h2>+ Nuevo Producto</h2>
+
+            <label>Nombre</label>
+            <input type="text" id="nuevoProdNombre">
+
+            <label>Descripción</label>
+            <textarea id="nuevoProdDescripcion"></textarea>
+
+            <label>Precio</label>
+            <input type="number" id="nuevoProdPrecio">
+
+            <label>Proveedor</label>
+            <select id="nuevoProdProveedor"></select>
+
+            <label>Estado</label>
+            <select id="nuevoProdEstado">
+                <option value="Activo">Activo</option>
+                <option value="Inactivo">Inactivo</option>
+            </select>
+
+            <div style="margin-top:15px;">
+                <button onclick="guardarNuevoProducto()">Guardar</button>
+                <button type="button" onclick="cerrarModalNuevoProducto()" style="background:gray;">
+                    Cancelar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VER / EDITAR PRODUCTO -->
+    <div id="modalVerProducto" class="modal oculto">
+        <div class="modal-content">
+            <h2 id="tituloModalProducto">Producto</h2>
+
+            <label>Nombre</label>
+            <input type="text" id="verProdNombre">
+
+            <label>Descripción</label>
+            <textarea id="verProdDescripcion"></textarea>
+
+            <label>Precio</label>
+            <input type="number" id="verProdPrecio">
+
+            <label>Proveedor</label>
+            <input type="text" id="verProdProveedor">
+
+            <label>Estado</label>
+            <select id="verProdEstado">
+                <option value="Activo">Activo</option>
+                <option value="Inactivo">Inactivo</option>
+            </select>
+
+            <div style="margin-top:15px;">
+                <button id="btnGuardarProducto" onclick="guardarEdicionProducto()">Guardar</button>
+                <button onclick="cerrarModalVerProducto()" style="background:gray;">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

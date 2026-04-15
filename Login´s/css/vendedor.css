@@ -1,0 +1,74 @@
+body {
+    margin: 0;
+    font-family: Arial;
+}
+
+.container {
+    display: flex;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 220px;
+    background: #2c3e50;
+    color: white;
+    height: 100vh;
+    padding: 20px;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar li {
+    padding: 10px;
+    cursor: pointer;
+}
+
+.sidebar li:hover {
+    background: #34495e;
+}
+
+.sidebar button {
+    margin-top: 20px;
+    padding: 10px;
+    width: 100%;
+}
+
+/* Contenido */
+.contenido {
+    flex: 1;
+    padding: 20px;
+}
+
+.seccion {
+    display: block;
+}
+
+.oculto {
+    display: none;
+}
+
+/* Formulario */
+.formulario input {
+    margin: 5px;
+    padding: 8px;
+}
+
+.formulario button {
+    padding: 8px 15px;
+}
+
+/* Tabla */
+table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}

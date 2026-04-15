@@ -1,0 +1,102 @@
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    height: 100vh;
+}
+
+/* CONTENEDOR */
+.login-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+/* CAJA */
+.login-box {
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    width: 320px;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+/* TITULOS */
+.login-box h2 {
+    margin-bottom: 10px;
+}
+
+.login-box p {
+    color: #777;
+    font-size: 14px;
+}
+
+/* INPUTS */
+.login-box input,
+.login-box select {
+    width: 100%;
+    margin: 10px 0;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    outline: none;
+    transition: 0.3s;
+}
+
+.login-box input:focus,
+.login-box select:focus {
+    border-color: #4facfe;
+}
+
+/* BOTON */
+.login-box button {
+    width: 100%;
+    padding: 12px;
+    background: #4facfe;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 10px;
+}
+
+.login-box button:hover {
+    background: #00c6ff;
+}
+
+/* ERROR */
+#error {
+    color: red;
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+/* ANIMACIÓN DE ENTRADA */
+.login-box {
+    animation: fadeIn 0.8s ease;
+}
+
+/* EFECTO INPUT */
+.login-box input:focus {
+    transform: scale(1.03);
+}
+
+/* BOTÓN CON EFECTO */
+.login-box button:active {
+    transform: scale(0.95);
+}
+
+/* KEYFRAMES */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
